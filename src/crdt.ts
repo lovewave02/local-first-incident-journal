@@ -16,7 +16,10 @@ export function mergeEventLogs(a: IncidentEvent[], b: IncidentEvent[]): Incident
     // Last-writer-wins by Lamport clock, then wall-clock timestamp.
     if (
       e.lamport > existing.lamport ||
-      (e.lamport === existing.lamport && e.ts > existing.ts)
+      (e.lamport === existing.lamport && (e.ts > existing.ts ||
+        (e.ts === existing.ts &&
+          JSON.stringify([e.deviceId, e.incidentId, e.author, e.kind, e.text]) >
+          JSON.stringify([existing.deviceId, existing.incidentId, existing.author, existing.kind, existing.text]))))
     ) {
       map.set(e.id, e);
     }
